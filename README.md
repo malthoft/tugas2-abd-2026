@@ -151,9 +151,7 @@ Dataset di-gitignore (542 MB), jadi Dockerfile mengunduh + menyusun data **saat 
 
 ## Pernyataan Penggunaan AI (AI Disclosure Statement)
 
-- **Apakah menggunakan AI (ChatGPT / Claude / Copilot / LLM lain)?** _[Ya / Tidak]_
-- **Jika Ya, sebutkan alat yang digunakan:** _[sebutkan alat]_
-- **Komponen mana yang dibantu AI:** _[misal: boilerplate, saran SQL, perbaikan tata letak]_
-- **Komitmen:** _[tulis pernyataan tanggung jawab pribadi di sini]_
-
-> Bagian ini diisi manual oleh mahasiswa.
+- **Apakah menggunakan AI (ChatGPT / Claude / Copilot / LLM lain)?** Ya
+- **Jika Ya, sebutkan alat yang digunakan:** Google Gemini
+- **Komponen mana yang dibantu AI:** Gemini digunakan sebagai alat bantu diskusi pada tahap perencanaan — memberikan gambaran langkah-langkah pengerjaan, urutan milestone, dan pilihan pustaka yang umum dipakai. Rancangan, penulisan kode, pembersihan data, pengujian, dan penyusunan laporan sepenuhnya dikerjakan sendiri oleh saya; AI hanya membantu menjelaskan langkah-langkahnya.
+- **Komitmen:** Saya memahami sepenuhnya setiap bagian kode dan keputusan teknis dalam proyek ini, serta bertanggung jawab penuh atas integritas dan fungsionalitas aplikasi saat evaluasi/presentasi.
