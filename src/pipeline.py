@@ -17,6 +17,11 @@ import polars as pl
 # Lokasi parquet bersih (di-gitignore, wajib ada saat menjalankan dashboard).
 DEFAULT_PARQUET = Path("data/processed/berita_politik_640rb.parquet")
 
+# Sumber cadangan di Hugging Face Datasets (publik, no-token). Dipakai saat
+# deploy (Streamlit Cloud) yang tidak menyertakan parquet di dalam repo.
+HF_REPO_ID = "althof/tugas2-data"
+HF_FILENAME = "berita_politik_640rb.parquet"
+
 # Rentang tanggal wajar. Data mentah memuat tanggal rusak (tahun 1 sampai 2265)
 # sehingga dibatasi di sini agar agregasi temporal tidak tercemar.
 TANGGAL_MIN = "2024-01-01"
@@ -110,6 +115,36 @@ def _view_sql(path: str) -> str:
     """
 
 
+def _pastikan_parquet(path: Path) -> Path:
+    """Pastikan parquet tersedia; unduh dari HF bila file lokal tidak ada.
+
+    Deploy (Streamlit Cloud) tidak menyertakan parquet karena di-gitignore.
+    File diunduh sekali lalu di-cache oleh huggingface_hub.
+
+    Args:
+        path: Lokasi parquet lokal yang diinginkan.
+
+    Returns:
+        Path parquet yang benar-benar ada di disk.
+    """
+    if path.exists():
+        return path
+
+    import logging
+
+    from huggingface_hub import hf_hub_download
+
+    logging.getLogger(__name__).info(
+        "Parquet lokal tidak ditemukan di %s; mengunduh dari %s/%s",
+        path, HF_REPO_ID, HF_FILENAME,
+    )
+    return Path(hf_hub_download(
+        repo_id=HF_REPO_ID,
+        filename=HF_FILENAME,
+        repo_type="dataset",
+    ))
+
+
 def buat_koneksi(path: str | Path = DEFAULT_PARQUET) -> duckdb.DuckDBPyConnection:
     """Buka koneksi DuckDB in-memory dengan VIEW ber-parameter di atas parquet.
 
@@ -120,6 +155,7 @@ def buat_koneksi(path: str | Path = DEFAULT_PARQUET) -> duckdb.DuckDBPyConnectio
         Koneksi DuckDB yang siap dipakai untuk kueri agregasi.
     """
     con = duckdb.connect()
+    path = _pastikan_parquet(Path(path))
     con.sql(_view_sql(str(path)))
     return con
 
