@@ -1,9 +1,7 @@
-# Identitas Kelompok
+# Identitas Mahasiswa
 
-Nama Kelompok: [Nama Kelompok]
+Tugas ini dikerjakan secara individu.
 
 | No | Nama Lengkap | NIM | Akun GitHub |
 |:--:|--------------|-----|-------------|
-| 1 | NamaDepan NamaBelakang | 200510370311000 | @username1 |
-| 2 | NamaDepan NamaBelakang | 200510370311000 | @username2 |
-| 3 | NamaDepan NamaBelakang | 200510370311000 | @username3 |
+| 1 | Muhammad Althof Taqiyyuddin | 202310370311023 | @malthoft |

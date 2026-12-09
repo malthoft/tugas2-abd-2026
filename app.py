@@ -1,145 +1,203 @@
-import duckdb
+"""Dashboard Pemantauan Berita Politik & Bencana Indonesia.
+
+Produk Data Interaktif — Tugas 2 Analisis Big Data.
+Backend: DuckDB (SQL di atas Parquet) + Polars. Frontend: Streamlit + Plotly.
+"""
+from __future__ import annotations
+
+from datetime import date, timedelta
+
 import polars as pl
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-# Konfigurasi Halaman Streamlit
+from src import pipeline
+from src.utils import format_angka_ringkas
+
 st.set_page_config(
-    page_title="Big Data Analytics Dashboard",
-    page_icon="📊",
+    page_title="Dashboard Berita Politik & Bencana Indonesia",
+    page_icon="📰",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="expanded",
 )
 
-st.title("📊 Dashboard Analitik Big Data Indonesia")
-st.markdown("Produk Data Interaktif — Tugas 2 Kuliah Analisis Big Data")
+PALET = px.colors.qualitative.Set2
 
-# --- Caching Data Pipeline dengan DuckDB ---
-@st.cache_data
-def load_and_aggregate_data():
-    con = duckdb.connect()
 
-    # Query contoh menggunakan DuckDB in-memory / Parquet reader
-    # Mahasiswa mengganti path ini dengan dataset tim masing-masing
-    sql_query = """
-        SELECT
-            'Wilayah ' || (range % 5 + 1) AS wilayah,
-            range AS id,
-            DATE '2026-01-01' + INTERVAL (range % 365) DAYS AS tanggal,
-            ROUND(20.0 + (range % 15) * 1.1 + (range % 3), 2) AS nilai_metrik,
-            CASE WHEN range % 7 = 0 THEN 'Kategori A'
-                 WHEN range % 7 IN (1, 2) THEN 'Kategori B'
-                 ELSE 'Kategori C' END AS kategori
-        FROM range(50000);
-    """
-    try:
-        df_hasil = con.sql(sql_query).pl()
-    except (AttributeError, Exception):
-        df_hasil = pl.from_arrow(con.execute(sql_query).arrow())
-    return df_hasil
+@st.cache_resource(show_spinner="Menyiapkan koneksi data...")
+def muat_koneksi():
+    """Buka satu koneksi DuckDB untuk seluruh sesi (dibuat sekali per proses)."""
+    return pipeline.buat_koneksi()
 
-df = load_and_aggregate_data()
 
-# --- Sidebar Filters ---
+@st.cache_data(ttl="1h", max_entries=100, show_spinner="Menghitung agregat...")
+def hitung_dashboard(wilayah, isu, portal, tgl_awal, tgl_akhir, granularitas):
+    """Agregasi DuckDB untuk satu kombinasi filter. Hasilnya selalu ringkasan."""
+    con = muat_koneksi()
+    return pipeline.ambil_ringkasan_dashboard(
+        con, wilayah, isu, portal, tgl_awal, tgl_akhir, granularitas
+    )
+
+
+con = muat_koneksi()
+
+# --- Sidebar: Filter Interaktif (dibungkus st.form agar eksekusi terkontrol) ---
 st.sidebar.header("🔍 Filter Analisis")
 
-daftar_wilayah = sorted(df["wilayah"].unique().to_list())
-wilayah_terpilih = st.sidebar.multiselect(
-    "Pilih Wilayah:",
-    options=daftar_wilayah,
-    default=daftar_wilayah[:3]
+semua_isu = pipeline.ambil_daftar_isu(con)
+wilayah_opsi = pipeline.ambil_daftar_wilayah(con, 50)
+portal_opsi = pipeline.ambil_daftar_portal(con, 20)
+tgl_min, tgl_max = pipeline.ambil_rentang_tanggal(con)
+
+with st.sidebar.form("form_filter"):
+    wilayah_dipilih = st.multiselect(
+        "Wilayah Kab/Kota", options=wilayah_opsi,
+        help="Dikosongkan = semua wilayah.",
+    )
+    isu_dipilih = st.multiselect(
+        "Jenis Isu", options=semua_isu, default=semua_isu,
+        help="Kategori hasil pencocokan kata kunci pada judul berita.",
+    )
+    portal_dipilih = st.multiselect(
+        "Portal Berita", options=portal_opsi, default=portal_opsi,
+    )
+    kolom_tgl = st.columns(2)
+    tgl_awal = kolom_tgl[0].date_input(
+        "Dari", value=max(tgl_min, date(2025, 1, 1)), min_value=tgl_min, max_value=tgl_max,
+    )
+    tgl_akhir = kolom_tgl[1].date_input(
+        "Sampai", value=tgl_max, min_value=tgl_min, max_value=tgl_max,
+    )
+    granularitas = st.radio(
+        "Granularitas Tren", ["harian", "mingguan", "bulanan"], index=0, horizontal=True,
+    )
+    kirim = st.form_submit_button("Terapkan Filter", use_container_width=True)
+
+st.sidebar.markdown("---")
+st.sidebar.caption(
+    "Data: Berita Politik Indonesia 640K — "
+    "640.000 artikel dari 1.003 kab/kota. Hasil pembersihan Tugas 1."
 )
 
-daftar_kategori = sorted(df["kategori"].unique().to_list())
-kategori_terpilih = st.sidebar.multiselect(
-    "Pilih Kategori:",
-    options=daftar_kategori,
-    default=daftar_kategori
+# Guard: bila rentang tanggal terbalik, tukar agar kueri tetap valid.
+if tgl_awal > tgl_akhir:
+    tgl_awal, tgl_akhir = tgl_akhir, tgl_awal
+
+hasil = hitung_dashboard(
+    wilayah_dipilih, isu_dipilih, portal_dipilih,
+    tgl_awal, tgl_akhir, granularitas,
+)
+kpi = hasil["kpi"].to_dicts()[0]
+total = kpi["total_artikel"]
+
+# --- Judul & Key Metrics ---
+st.title("📰 Dashboard Pemantauan Berita Politik & Bencana Indonesia")
+st.caption(
+    "Produk Data Interaktif — Tugas 2 Analisis Big Data · Muhammad Althof Taqiyyuddin"
 )
 
-# Filter Dataframe menggunakan Polars
-df_terfilter = df.filter(
-    (pl.col("wilayah").is_in(wilayah_terpilih)) &
-    (pl.col("kategori").is_in(kategori_terpilih))
-)
-
-# --- KPI Metric Cards ---
 col1, col2, col3, col4 = st.columns(4)
+col1.metric("Total Artikel", format_angka_ringkas(total))
+col2.metric("Rata-rata Panjang", f"{(kpi['rata_panjang'] or 0):,.0f} karakter")
+col3.metric("Portal Aktif", f"{kpi['jumlah_portal']:,}")
+col4.metric("Wilayah Aktif", f"{kpi['jumlah_wilayah']:,}")
 
-total_baris = df_terfilter.shape[0]
-rata_metrik = df_terfilter["nilai_metrik"].mean() if total_baris > 0 else 0.0
-maks_metrik = df_terfilter["nilai_metrik"].max() if total_baris > 0 else 0.0
-jumlah_wilayah = len(wilayah_terpilih)
+if total == 0:
+    st.warning("Tidak ada data yang cocok dengan kombinasi filter terpilih.")
+    st.stop()
 
-col1.metric("Total Data Terfilter", f"{total_baris:,}")
-col2.metric("Rata-rata Metrik", f"{rata_metrik:.2f}")
-col3.metric("Nilai Maksimum", f"{maks_metrik:.2f}")
-col4.metric("Wilayah Aktif", f"{jumlah_wilayah}")
+tab1, tab2, tab3, tab4 = st.tabs([
+    "📈 Tren Temporal", "📊 Distribusi & Komposisi",
+    "🗺️ Peta Wilayah", "📋 Tabel Data",
+])
 
-# --- Tab Layout ---
-tab1, tab2, tab3 = st.tabs(["📈 Analisis Temporal", "📊 Distribusi & Komposisi", "📋 Tabel Data"])
-
+# --- Tab 1: Tren Temporal ---
 with tab1:
-    st.subheader("Tren Waktu dan Rata-rata Bergerak")
-    if total_baris > 0:
-        # Agregasi Polars per tanggal
-        df_tren = (
-            df_terfilter
-            .group_by("tanggal")
-            .agg(
-                [
-                    pl.col("nilai_metrik").mean().round(2).alias("rata_nilai"),
-                    pl.len().alias("volume")
-                ]
-            )
-            .sort("tanggal")
-            .with_columns(
-                pl.col("rata_nilai").rolling_mean(window_size=7).round(2).alias("ma_7d")
-            )
-            .to_pandas()
-        )
+    st.subheader(f"Tren Volume Pemberitaan ({granularitas})")
+    tren = hasil["tren"].with_columns(
+        pl.col("volume").rolling_mean(window_size=7).round(1).alias("ma_7")
+    ).to_pandas()
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(
+        x=tren["periode"], y=tren["volume"], mode="lines",
+        name="Volume", line=dict(color="#93c5fd", width=1.5),
+    ))
+    fig.add_trace(go.Scatter(
+        x=tren["periode"], y=tren["ma_7"], mode="lines",
+        name="Rata-rata Bergerak 7", line=dict(color="#1d4ed8", width=2.5),
+    ))
+    fig.update_layout(
+        template="plotly_white", hovermode="x unified", height=420,
+        xaxis=dict(title="Periode", rangeslider=dict(visible=True)),
+        yaxis_title="Jumlah Artikel",
+    )
+    st.plotly_chart(fig, use_container_width=True)
 
-        fig_tren = go.Figure()
-        fig_tren.add_trace(
-            go.Scatter(
-                x=df_tren["tanggal"],
-                y=df_tren["rata_nilai"],
-                mode="lines",
-                name="Nilai Harian",
-                line=dict(color="#93c5fd", width=1)
-            )
-        )
-        fig_tren.add_trace(
-            go.Scatter(
-                x=df_tren["tanggal"],
-                y=df_tren["ma_7d"],
-                mode="lines",
-                name="Tren 7 Hari (MA)",
-                line=dict(color="#1d4ed8", width=2.5)
-            )
-        )
-        fig_tren.update_layout(
-            template="plotly_white",
-            hovermode="x unified",
-            xaxis=dict(rangeslider=dict(visible=True))
-        )
-        st.plotly_chart(fig_tren, use_container_width=True)
-    else:
-        st.warning("Tidak ada data yang cocok dengan kombinasi filter terpilih.")
-
+# --- Tab 2: Distribusi & Komposisi ---
 with tab2:
-    st.subheader("Distribusi Nilai Berdasarkan Kategori")
-    if total_baris > 0:
-        fig_box = px.box(
-            df_terfilter.to_pandas(),
-            x="kategori",
-            y="nilai_metrik",
-            color="wilayah",
-            template="plotly_white"
+    st.subheader("Komposisi Jenis Isu")
+    per_isu = hasil["per_isu"]
+    c1, c2 = st.columns([1, 1])
+    with c1:
+        fig_bar = px.bar(
+            per_isu.to_pandas(), x="jumlah", y="isu", orientation="h",
+            color="isu", color_discrete_sequence=PALET,
+            labels={"jumlah": "Jumlah Artikel", "isu": "Jenis Isu"},
         )
-        st.plotly_chart(fig_box, use_container_width=True)
+        fig_bar.update_layout(template="plotly_white", height=420, showlegend=False)
+        fig_bar.update_yaxes(categoryorder="total ascending")
+        st.plotly_chart(fig_bar, use_container_width=True)
+    with c2:
+        fig_pie = px.pie(
+            per_isu.to_pandas(), names="isu", values="jumlah", hole=0.4,
+            color_discrete_sequence=PALET,
+        )
+        fig_pie.update_layout(template="plotly_white", height=420)
+        st.plotly_chart(fig_pie, use_container_width=True)
 
+    st.subheader("Pareto Portal Penerbit (Top 20)")
+    pareto = hasil["pareto_portal"].to_pandas()
+    fig_pareto = go.Figure()
+    fig_pareto.add_bar(
+        x=pareto["portal"], y=pareto["jumlah"], name="Jumlah Artikel",
+        marker_color="#38bdf8",
+    )
+    fig_pareto.add_scatter(
+        x=pareto["portal"], y=pareto["persen_kumulatif"], name="% Kumulatif",
+        mode="lines+markers", yaxis="y2", line=dict(color="#f97316", width=2),
+    )
+    fig_pareto.update_layout(
+        template="plotly_white", height=440,
+        yaxis=dict(title="Jumlah Artikel"),
+        yaxis2=dict(title="% Kumulatif", overlaying="y", side="right", range=[0, 100]),
+        xaxis_tickangle=-45,
+    )
+    st.plotly_chart(fig_pareto, use_container_width=True)
+
+# --- Tab 3: Peta Wilayah ---
 with tab3:
-    st.subheader("Cuplikan Data Terstruktur")
-    st.dataframe(df_terfilter.head(100).to_pandas(), use_container_width=True)
+    st.subheader("20 Kab/Kota dengan Pemberitaan Terbanyak")
+    wilayah_df = hasil["top_wilayah"].to_pandas()
+    fig_wil = px.bar(
+        wilayah_df, x="jumlah", y="wilayah", orientation="h",
+        color="jumlah", color_continuous_scale="Blues",
+        labels={"jumlah": "Jumlah Artikel", "wilayah": "Kab/Kota"},
+    )
+    fig_wil.update_layout(
+        template="plotly_white", height=560, showlegend=False,
+        yaxis=dict(categoryorder="total ascending"),
+    )
+    st.plotly_chart(fig_wil, use_container_width=True)
+
+# --- Tab 4: Tabel Data ---
+with tab4:
+    st.subheader("1.000 Artikel dengan Judul Terpanjang")
+    sampel = hasil["sampel"].to_pandas()
+    st.dataframe(sampel, use_container_width=True, height=480)
+    st.download_button(
+        "⬇️ Unduh Ringkasan CSV",
+        data=sampel.to_csv(index=False).encode("utf-8"),
+        file_name="ringkasan_berita_terfilter.csv",
+        mime="text/csv",
+    )

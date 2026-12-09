@@ -1,6 +1,6 @@
 ---
-title: Dashboard Analitik Big Data
-emoji: 📊
+title: Dashboard Analitik Isu Nasional Indonesia
+emoji: 📰
 colorFrom: blue
 colorTo: green
 sdk: docker
@@ -8,11 +8,10 @@ app_port: 8501
 pinned: false
 ---
 
-> **Catatan:** Blok YAML di atas adalah konfigurasi HuggingFace Spaces (Docker, port 8501). Biarkan tetap berada di baris paling atas README; ubah `title` sesuai nama produk data tim.
+# Tugas 2: Data Product — Dashboard Analitik Isu Nasional Indonesia
 
-# Tugas 2: Data Product — Dashboard Analitik Interaktif
-
-Template repositori tim untuk **Tugas 2** mata kuliah **Analisis Big Data** (S1 Teknik Informatika / Sistem Informasi).
+Data product individu untuk **Tugas 2** mata kuliah **Analisis Big Data** (S1 Teknik Informatika).
+Dashboard interaktif berbasis Streamlit untuk menjelajah **isu nasional Indonesia** dari 20 portal berita (2024–2026).
 
 ---
 
@@ -20,126 +19,141 @@ Template repositori tim untuk **Tugas 2** mata kuliah **Analisis Big Data** (S1 
 
 | Parameter | Keterangan |
 |-----------|------------|
-| **Tipe Tugas** | Kelompok (2–3 Mahasiswa) |
-| **Diumumkan** | Pertemuan 8 (Phase 1); repositori dibagikan Pertemuan 9 |
-| **Platform Pengumpulan** | GitHub (fork dari [`UMM-GURU/tugas2-abd-2026`](https://github.com/UMM-GURU/tugas2-abd-2026)) & HuggingFace Spaces |
+| **Nama** | Muhammad Althof Taqiyyuddin |
+| **NIM** | 202310370311023 |
+| **GitHub** | [@malthoft](https://github.com/malthoft) |
+| **Tipe Tugas** | Individu |
+| **Dataset** | Indonesian News (dipakai ulang dari Tugas 1) |
 | **Bobot Penilaian** | 35% dari Nilai Akhir Mata Kuliah |
-| **Deadline Final** | Minggu 14 |
-
----
-
-## Tahapan Milestone Pengerjaan (Incremental Milestones)
-
-| Fase | Diberikan | Target Check-in | Deliverable Utama |
-|------|:---------:|:---------------:|-------------------|
-| **Phase 1: Pitch dan Architecture** | Pertemuan 8 | Pertemuan 10 | Pembentukan tim, fork repositori dan pengisian `identitas.md`, pengajuan proposal topik dan skema arsitektur data di `docs/architecture.md`. |
-| **Phase 2: Data Pipeline dan Query Engine** | Pertemuan 10 | Pertemuan 11 | Integrasi DuckDB/Polars backend, skrip ekstraksi data dan caching efisien siap dihubungkan ke Streamlit. |
-| **Phase 3: Streamlit UI dan Staging Space** | Pertemuan 11 | Pertemuan 12 | Prototype dashboard live di HuggingFace Spaces (staging), pengujian interaktivitas widget dan chart Plotly. |
-| **Final Release dan Presentasi** | Pertemuan 12 | Minggu 14 | Final deployment production, video demo 3–5 menit, penyelesaian laporan `README.md`. Presentasi tim bergiliran mulai Minggu 12/13, selesai paling lambat Minggu 14. |
-
----
-
-## Persiapan GitHub
-
-### 1. Fork Repositori Tugas (oleh satu anggota)
-
-Salah satu anggota (ketua kelompok) melakukan fork repositori berikut ke akun GitHub-nya:
-
-https://github.com/UMM-GURU/tugas2-abd-2026
-
-1. Login ke GitHub dan buka repositori di atas.
-2. Klik tombol **Fork** di pojok kanan atas.
-3. Hasil fork akan berada di `https://github.com/USERNAME-KETUA/tugas2-abd-2026`.
-
-### 2. Tambahkan Anggota Lain sebagai Collaborator
-
-Pada repositori hasil fork, buka **Settings → Collaborators → Add people**, lalu undang akun GitHub anggota lain. Setiap anggota wajib menerima undangan tersebut agar dapat melakukan push.
-
-### 3. Clone Repositori
-
-Setiap anggota melakukan clone repositori hasil fork milik ketua:
-
-```bash
-git clone https://github.com/USERNAME-KETUA/tugas2-abd-2026.git
-cd tugas2-abd-2026
-```
-
-### 4. Isi `identitas.md`
-
-Isi nama, NIM, dan akun GitHub seluruh anggota pada file [`identitas.md`](identitas.md), lalu commit dan push sebagai commit pertama kelompok:
-
-```bash
-git add identitas.md
-git commit -m "Isi identitas kelompok"
-git push origin main
-```
-
-Kontribusi setiap anggota dinilai dari riwayat commit, jadi pastikan akun GitHub yang dicantumkan sama dengan akun yang digunakan untuk commit.
-
----
-
-## Anggota Kelompok dan Peran
-
-Identitas lengkap (nama, NIM, akun GitHub) dicantumkan di [`identitas.md`](identitas.md). Tabel berikut menjelaskan pembagian peran:
-
-| No | Nama | Peran / Kontribusi Utama |
-|:--:|------|--------------------------|
-| 1 | [Nama Mahasiswa 1] | Lead Architect / Data Pipeline |
-| 2 | [Nama Mahasiswa 2] | Backend Query / DuckDB Engine |
-| 3 | [Nama Mahasiswa 3] | Frontend Streamlit / Visualisasi |
 
 ---
 
 ## Tautan Produk Data
 
-- **Live Dashboard (HuggingFace Spaces):** `https://huggingface.co/spaces/[username_hf]/[nama_app]`
-- **Video Demo (3–5 Menit):** `https://youtu.be/[video_id]` atau Google Drive Link
+- **Live Dashboard (HuggingFace Spaces):** `https://huggingface.co/spaces/malthoft/tugas2-dashboard`
+- **Video Demo (3–5 Menit):** _[tambahkan tautan setelah direkam]_
 
 ---
 
-## Prasyarat dan Menjalankan Dashboard Secara Lokal
+## Pitch (Ringkas)
 
-### 1. Menjalankan Langsung dengan Python (Lokal)
+> Setiap hari berita Indonesia tersebar di 20 portal dengan topik berbeda. Tanpa alat bantu, sulit melacak **isu apa yang paling banyak dibahas**, **portal mana yang paling aktif**, dan **isu apa yang paling menguat akhir-akhir ini**. Dashboard ini merangkum 640 ribu artikel berita nasional ke dalam 4 tab interaktif: **Ringkasan Nasional** (KPI + tren bulanan), **Distribusi Isu** (6 kategori isu via keyword matching), **Peta Kekuatan Portal** (Pareto portal per isu), dan **Peta Isu Indonesia** (isu per wilayah). Dengan filter interaktif (rentang tahun, isu, portal, pencarian kata kunci) + unduh CSV, dashboard ini membantu melihat peta isu nasional secara cepat dan terukur.
+
+Baca detail lengkap di [`docs/architecture.md`](docs/architecture.md).
+
+---
+
+## Arsitektur Singkat
+
+```text
+Parquet Bersih (640 rb baris)
+        │
+        ▼
+  DuckDB (query SQL in-process)
+        │
+        ▼
+Streamlit UI (4 tab, filter widget, Plotly, unduh CSV)
+        │
+        ▼
+Cache: data/processed/berita_politik_640rb.parquet
+```
+
+| Lapisan | Teknologi | Peran |
+|---------|-----------|-------|
+| Data | Parquet (ZSTD) | 640.410 baris × 10 kolom, 542 MB |
+| Query | DuckDB | SQL langsung ke Parquet tanpa server DB |
+| Visual | Plotly | Bar / line / pie / choropleth |
+| UI | Streamlit | 4 tab, filter interaktif, unduh CSV |
+
+---
+
+## Dataset
+
+| Parameter | Nilai |
+|-----------|-------|
+| **Sumber** | [ardimardiana/indonesian-political-news-clean](https://huggingface.co/datasets/ardimardiana/indonesian-political-news-clean) |
+| **Berkas bersih** | `data/processed/berita_politik_640rb.parquet` |
+| **Baris** | 640.000 (622.433 valid setelah filter tanggal 2024–2026) |
+| **Kolom** | 10 (id, judul, sumber, hostname, tanggal, teks, tags, kabkot, intent) |
+| **Ukuran** | ± 542 MB |
+| **Rentang tanggal** | 2024 – 2026 (sudah dibersihkan) |
+
+> **Catatan data:** kolom `news_intent` dari sumber asli rusak berformat JSON bertingkat dan **tidak dipakai** sebagai kategori. Kategori isu dibangun sendiri melalui **keyword matching judul** (6 kategori: Bencana, Politik, Kriminal, Ekonomi-APBD, Olahraga, Sosial-Budaya, Lainnya).
+
+### Skema Kolom Utama
+
+| Kolom | Tipe | Deskripsi |
+|-------|------|-----------|
+| `news_title` | Utf8 | Judul artikel — dasar keyword matching isu |
+| `news_source` | Utf8 | Nama portal berita |
+| `news_hostname` | Utf8 | Domain portal |
+| `news_date` | Datetime | Tanggal terbit (sudah difilter 2024–2026) |
+| `news_text` | Utf8 | Isi artikel bersih |
+| `news_kabkot` | Utf8 | Kota/kabupaten pemberitaan — dasar peta |
+| `news_tags` | List(Utf8) | Tag asli artikel |
+
+---
+
+## Cara Menjalankan
+
+### 1. Menjalankan Lokal (Python)
 ```bash
 pip install -r requirements.txt
+python src/download_dataset.py     # unduh + susun Parquet bersih (542 MB, sekali saja)
 streamlit run app.py
 ```
-Akses dashboard di browser melalui: `http://localhost:8501`
+Buka `http://localhost:8501`
 
-### 2. Menjalankan di Lingkungan Docker
+### 2. Menjalankan via Docker
 ```bash
-docker build -t bigdata-dashboard .
-docker run -p 8501:8501 bigdata-dashboard
+docker build -t tugas2-dashboard .
+docker run -p 8501:8501 tugas2-dashboard
 ```
+Dataset di-gitignore (542 MB), jadi Dockerfile mengunduh + menyusun data **saat build**.
+
+### 3. Deploy ke HuggingFace Spaces
+1. Buat Space baru → SDK **Docker**, port **8501**.
+2. Hubungkan repo GitHub ini ke Space.
+3. Space akan build otomatis; unduhan data berjalan pada lapisan build (ter-cache).
 
 ---
 
-## Struktur Folder Repositori
+## Struktur Folder
 
 ```text
 .
-├── .github/
-│   └── workflows/
-│       └── lint_check.yml       # Pemeriksaan otomatis GitHub Actions
+├── .github/workflows/lint_check.yml  # GitHub Actions: compile + ruff + cek dok
 ├── data/
-│   └── README.md                # Petunjuk pengunduhan dataset besar
+│   └── README.md                     # Panduan dataset (data besar di-gitignore)
 ├── docs/
-│   └── architecture.md          # Dokumen Pitch & Arsitektur Data Product (Phase 1)
+│   └── architecture.md               # Pitch & arsitektur data product
 ├── src/
-│   └── queries.py               # Modul kueri DuckDB dan transformasi Polars
-├── app.py                       # Skrip utama aplikasi Streamlit
-├── Dockerfile                   # Konfigurasi container
-├── identitas.md                 # Nama, NIM, dan akun GitHub anggota
-├── requirements.txt             # Daftar pustaka Python
-└── README.md                    # Laporan utama proyek tim
+│   ├── download_dataset.py           # Unduh + susun Parquet bersih
+│   └── pipeline.py                   # Loader, classifier isu, query DuckDB
+├── app.py                            # Aplikasi Streamlit utama
+├── Dockerfile                        # Konfigurasi container
+├── .dockerignore                     # Blokir dataset dari konteks build
+├── identitas.md                      # Nama, NIM, akun GitHub
+├── requirements.txt                  # Daftar pustaka Python
+└── README.md                         # Laporan utama proyek
 ```
+
+---
+
+## Hasil Temuan Utama
+
+- **159.7K** artikel · **20** portal · **983** wilayah · median judul **1.668** karakter
+- **Distribusi isu** (keyword matching judul): Lainnya 328K · Politik 77K · Ekonomi-APBD 66K · **Bencana 56K** · Kriminal 43K
+- **Pareto portal**: `rri.co.id` **30%** → `tribunnews.com` 17% → `detik.com` 7.6% (2 portal = 47% artikel)
+- **Top wilayah**: Kota Malang, Medan, Semarang (± 5 ribu artikel masing-masing)
 
 ---
 
 ## Pernyataan Penggunaan AI (AI Disclosure Statement)
 
-Wajib diisi oleh seluruh kelompok:
-- **Apakah menggunakan AI (ChatGPT / Claude / GitHub Copilot / LLM lain)?** [Ya / Tidak]
-- **Jika Ya, sebutkan alat yang digunakan:** [Sebutkan alat]
-- **Komponen mana yang dibantu AI:** [Misal: saran kueri SQL window function, perbaikan CSS layout]
-- **Komitmen Tim:** Seluruh anggota tim memahami sepenuhnya kode yang diserahkan dan bertanggung jawab penuh atas integritas serta fungsionalitas aplikasi saat evaluasi/presentasi.
+- **Apakah menggunakan AI (ChatGPT / Claude / Copilot / LLM lain)?** _[Ya / Tidak]_
+- **Jika Ya, sebutkan alat yang digunakan:** _[sebutkan alat]_
+- **Komponen mana yang dibantu AI:** _[misal: boilerplate, saran SQL, perbaikan tata letak]_
+- **Komitmen:** _[tulis pernyataan tanggung jawab pribadi di sini]_
+
+> Bagian ini diisi manual oleh mahasiswa.
