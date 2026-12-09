@@ -18,7 +18,7 @@ import polars as pl
 DEFAULT_PARQUET = Path("data/processed/berita_politik_640rb.parquet")
 
 # Sumber cadangan di Hugging Face Datasets (publik, no-token). Dipakai saat
-# deploy (Streamlit Cloud) yang tidak menyertakan parquet di dalam repo.
+# deploy (HuggingFace Spaces) yang tidak menyertakan parquet di dalam repo.
 HF_REPO_ID = "althof/tugas2-data"
 HF_FILENAME = "berita_politik_640rb.parquet"
 
@@ -118,7 +118,7 @@ def _view_sql(path: str) -> str:
 def _pastikan_parquet(path: Path) -> Path:
     """Pastikan parquet tersedia; unduh dari HF bila file lokal tidak ada.
 
-    Deploy (Streamlit Cloud) tidak menyertakan parquet karena di-gitignore.
+    Deploy (HuggingFace Spaces) tidak menyertakan parquet karena di-gitignore.
     File diunduh sekali lalu di-cache oleh huggingface_hub.
 
     Args:

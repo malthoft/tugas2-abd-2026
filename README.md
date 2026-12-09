@@ -3,7 +3,7 @@ title: Dashboard Analitik Isu Nasional Indonesia
 emoji: 📰
 colorFrom: blue
 colorTo: green
-sdk: docker
+sdk: streamlit
 app_port: 8501
 pinned: false
 ---
@@ -11,7 +11,7 @@ pinned: false
 # Tugas 2: Data Product — Dashboard Analitik Isu Nasional Indonesia
 
 Data product individu untuk **Tugas 2** mata kuliah **Analisis Big Data** (S1 Teknik Informatika).
-Dashboard interaktif berbasis Streamlit untuk menjelajah **isu nasional Indonesia** dari 20 portal berita (2024–2026).
+Dashboard interaktif berbasis Streamlit untuk menjelajah **isu nasional Indonesia** dari ribuan portal berita (2024–2026).
 
 ---
 
@@ -37,7 +37,7 @@ Dashboard interaktif berbasis Streamlit untuk menjelajah **isu nasional Indonesi
 
 ## Pitch (Ringkas)
 
-> Setiap hari berita Indonesia tersebar di 20 portal dengan topik berbeda. Tanpa alat bantu, sulit melacak **isu apa yang paling banyak dibahas**, **portal mana yang paling aktif**, dan **isu apa yang paling menguat akhir-akhir ini**. Dashboard ini merangkum 640 ribu artikel berita nasional ke dalam 4 tab interaktif: **Ringkasan Nasional** (KPI + tren bulanan), **Distribusi Isu** (6 kategori isu via keyword matching), **Peta Kekuatan Portal** (Pareto portal per isu), dan **Peta Isu Indonesia** (isu per wilayah). Dengan filter interaktif (rentang tahun, isu, portal, pencarian kata kunci) + unduh CSV, dashboard ini membantu melihat peta isu nasional secara cepat dan terukur.
+> Setiap hari berita Indonesia tersebar di ribuan portal dengan topik berbeda. Tanpa alat bantu, sulit melacak **isu apa yang paling banyak dibahas**, **portal mana yang paling aktif**, dan **isu apa yang paling menguat akhir-akhir ini**. Dashboard ini merangkum 640 ribu artikel berita nasional ke dalam 4 tab interaktif: **Tren Temporal** (volume + rata-rata bergerak 7), **Distribusi & Komposisi** (komposisi isu + Pareto portal), **Peta Wilayah** (20 kab/kota terbanyak), dan **Tabel Data** (sampel + unduh CSV). Dengan filter interaktif (wilayah, isu, portal, rentang tanggal, granularitas harian/mingguan/bulanan), dashboard ini membantu melihat peta isu nasional secara cepat dan terukur.
 
 Baca detail lengkap di [`docs/architecture.md`](docs/architecture.md).
 
@@ -104,17 +104,23 @@ streamlit run app.py
 ```
 Buka `http://localhost:8501`
 
-### 2. Menjalankan via Docker
-```bash
-docker build -t tugas2-dashboard .
-docker run -p 8501:8501 tugas2-dashboard
-```
-Dataset di-gitignore (542 MB), jadi Dockerfile mengunduh + menyusun data **saat build**.
+### 2. Deploy ke HuggingFace Spaces
+Panduan langkah demi langkah ada di [`PANDUAN_DEPLOY.md`](PANDUAN_DEPLOY.md). Ringkas: buat Space baru dengan SDK **Streamlit**, hubungkan repo GitHub ini, lalu Space otomatis menjalankan `app.py`. Berkas Parquet bersih **tidak ikut repo** (di-gitignore, 542 MB) dan **diunduh otomatis** dari HuggingFace Datasets saat aplikasi pertama berjalan (lihat `pipeline.py::_pastikan_parquet`).
 
-### 3. Deploy ke HuggingFace Spaces
-1. Buat Space baru → SDK **Docker**, port **8501**.
-2. Hubungkan repo GitHub ini ke Space.
-3. Space akan build otomatis; unduhan data berjalan pada lapisan build (ter-cache).
+---
+
+## Fitur Dashboard
+
+Dashboard menampilkan **4 KPI** di atas (*Total Artikel · Rata-rata Panjang · Portal Aktif · Wilayah Aktif*) dan **4 tab**:
+
+| Tab | Isi | Visual |
+|-----|-----|--------|
+| **📈 Tren Temporal** | Volume pemberitaan per periode + rata-rata bergerak 7 | Line chart + range slider |
+| **📊 Distribusi & Komposisi** | Komposisi jenis isu + Pareto 20 portal teratas | Bar + Pie + Pareto (% kumulatif) |
+| **🗺️ Peta Wilayah** | 20 kab/kota dengan pemberitaan terbanyak | Horizontal bar |
+| **📋 Tabel Data** | 1.000 artikel dengan teks terpanjang | Dataframe + tombol unduh CSV |
+
+Filter interaktif di sidebar: **Wilayah Kab/Kota** (top 50), **Jenis Isu**, **Portal Berita** (top 20), **Rentang Tanggal** (Dari–Sampai), dan **Granularitas Tren** (harian/mingguan/bulanan).
 
 ---
 
@@ -123,18 +129,19 @@ Dataset di-gitignore (542 MB), jadi Dockerfile mengunduh + menyusun data **saat 
 ```text
 .
 ├── .github/workflows/lint_check.yml  # GitHub Actions: compile + ruff + cek dok
+├── .streamlit/config.toml            # Konfigurasi tema Streamlit
 ├── data/
 │   └── README.md                     # Panduan dataset (data besar di-gitignore)
 ├── docs/
-│   └── architecture.md               # Pitch & arsitektur data product
+│   └── architecture.md               # Arsitektur & overview produk data
 ├── src/
 │   ├── download_dataset.py           # Unduh + susun Parquet bersih
-│   └── pipeline.py                   # Loader, classifier isu, query DuckDB
+│   ├── pipeline.py                   # Loader, classifier isu, query DuckDB
+│   └── utils.py                      # Utilitas format angka
 ├── app.py                            # Aplikasi Streamlit utama
-├── Dockerfile                        # Konfigurasi container
-├── .dockerignore                     # Blokir dataset dari konteks build
 ├── identitas.md                      # Nama, NIM, akun GitHub
 ├── requirements.txt                  # Daftar pustaka Python
+├── PANDUAN_DEPLOY.md                 # Langkah deploy ke HuggingFace Spaces
 └── README.md                         # Laporan utama proyek
 ```
 
@@ -142,10 +149,12 @@ Dataset di-gitignore (542 MB), jadi Dockerfile mengunduh + menyusun data **saat 
 
 ## Hasil Temuan Utama
 
-- **159.7K** artikel · **20** portal · **983** wilayah · median judul **1.668** karakter
+Berdasarkan rentang default dashboard (1 Jan 2025 – 31 Des 2026):
+
+- **622 ribu** artikel · **4.959** portal · **1.003** wilayah · rata-rata panjang teks **2.003** karakter
 - **Distribusi isu** (keyword matching judul): Lainnya 328K · Politik 77K · Ekonomi-APBD 66K · **Bencana 56K** · Kriminal 43K
-- **Pareto portal**: `rri.co.id` **30%** → `tribunnews.com` 17% → `detik.com` 7.6% (2 portal = 47% artikel)
-- **Top wilayah**: Kota Malang, Medan, Semarang (± 5 ribu artikel masing-masing)
+- **Pareto portal**: `rri.co.id` **30%** → `tribunnews.com` 17% (2 portal = **47%** kumulatif) → `detik.com` 7,6%
+- **Top wilayah**: Kota Malang, Kota Medan, Kota Semarang (± 5 ribu artikel masing-masing)
 
 ---
 
