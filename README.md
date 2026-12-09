@@ -30,7 +30,7 @@ Dashboard interaktif berbasis Streamlit untuk menjelajah **isu nasional Indonesi
 
 ## Tautan Produk Data
 
-- **Live Dashboard (HuggingFace Spaces):** `https://huggingface.co/spaces/malthoft/tugas2-dashboard`
+- **Live Dashboard (Streamlit Community Cloud):** `https://malthoft-tugas2-abd-2026.streamlit.app`
 - **Video Demo (3–5 Menit):** _[tambahkan tautan setelah direkam]_
 
 ---
@@ -104,8 +104,9 @@ streamlit run app.py
 ```
 Buka `http://localhost:8501`
 
-### 2. Deploy ke HuggingFace Spaces
-Panduan langkah demi langkah ada di [`PANDUAN_DEPLOY.md`](PANDUAN_DEPLOY.md). Ringkas: buat Space baru dengan SDK **Streamlit**, hubungkan repo GitHub ini, lalu Space otomatis menjalankan `app.py`. Berkas Parquet bersih **tidak ikut repo** (di-gitignore, 542 MB) dan **diunduh otomatis** dari HuggingFace Datasets saat aplikasi pertama berjalan (lihat `pipeline.py::_pastikan_parquet`).
+### 2. Deploy ke Streamlit Community Cloud
+
+Panduan langkah demi langkah ada di [`PANDUAN_DEPLOY.md`](PANDUAN_DEPLOY.md). Ringkas: buka [share.streamlit.io](https://share.streamlit.io/), login dengan GitHub, klik **New app**, pilih repo ini (`malthoft/tugas2-abd-2026`), branch `main`, main file `app.py`, lalu **Deploy**. Berkas Parquet bersih **tidak ikut repo** (di-gitignore, 542 MB) dan **diunduh otomatis** dari HuggingFace Datasets saat aplikasi pertama berjalan (lihat `pipeline.py::_pastikan_parquet`).
 
 ---
 
@@ -141,7 +142,7 @@ Filter interaktif di sidebar: **Wilayah Kab/Kota** (top 50), **Jenis Isu**, **Po
 ├── app.py                            # Aplikasi Streamlit utama
 ├── identitas.md                      # Nama, NIM, akun GitHub
 ├── requirements.txt                  # Daftar pustaka Python
-├── PANDUAN_DEPLOY.md                 # Langkah deploy ke HuggingFace Spaces
+├── PANDUAN_DEPLOY.md                 # Langkah deploy ke Streamlit Community Cloud
 └── README.md                         # Laporan utama proyek
 ```
 
