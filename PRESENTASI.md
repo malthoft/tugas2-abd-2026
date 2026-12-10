@@ -1,8 +1,7 @@
-# 🎬 Skrip Presentasi & Rekaman Video — Tugas 2 Dashboard Analitik Isu Nasional
+# 🎬 Skrip Presentasi & Panduan Demo — Tugas 2 Dashboard Analitik Isu Nasional
 
-> Panduan lengkap untuk merekam **video demo 3–5 menit** dashboard HuggingFace Spaces.
-> Rekam manual pakai **OBS Studio** (gratis) atau **Xbox Game Bar** (bawaan Windows).
-> Baca skrip ini sambil menggerakkan mouse — durasi tiap segmen sudah dicantumkan.
+> Panduan lengkap untuk **presentasi / demo 3–5 menit** dashboard live (Streamlit Cloud).
+> Bisa dipakai untuk presentasi langsung ATAU rekaman video (OBS Studio / Xbox Game Bar).
 
 ---
 
