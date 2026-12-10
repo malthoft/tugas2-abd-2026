@@ -11,7 +11,7 @@
 | Parameter | Nilai |
 |-----------|-------|
 | **Durasi target** | 3–5 menit |
-| **URL live** | `https://huggingface.co/spaces/malthoft/tugas2-dashboard` |
+| **URL live** | `https://tugas2-abd-2026-cubkwpwdw9exbxklfrizu3.streamlit.app/` |
 | **Narasi** | Indonesia, santai tapi jelas |
 | **Total segmen** | 7 segmen (intro → 4 tab → temuan → penutup) |
 | **Halaman tambahan** | [Halaman Live + Repo + Video — lihat README](../README.md#tautan-produk-data) |
@@ -22,11 +22,10 @@
 
 ### Langkah 1 — Buka dashboard & tunggu data termuat
 
-1. Buka `https://huggingface.co/spaces/malthoft/tugas2-dashboard`.
-2. Jika Space **Sleeping**, klik tombol **"Restart Space"** lalu tunggu ~1–2 menit
-   hingga status **Running** dan dashboard tampil. Pemuatan pertama mengunduh data
-   (542 MB) dan bisa memakan waktu beberapa menit — lakukan ini **sebelum** mulai
-   merekam supaya rekamanmu tidak memperlihatkan layar loading.
+1. Buka `https://tugas2-abd-2026-cubkwpwdw9exbxklfrizu3.streamlit.app/`.
+2. Buka link **±10 menit sebelum** presentasi. Pemuatan pertama mengunduh data
+   (542 MB) dari Hugging Face Datasets dan bisa memakan waktu beberapa menit — lakukan ini
+   **sebelum** mulai presentasi/rekam supaya tidak memperlihatkan layar loading.
 3. Pastikan 4 KPI atas sudah muncul angkanya (bukan "—").
 
 ### Langkah 2 — Atur filter default
@@ -65,7 +64,7 @@ Set filter sidebar ke kondisi default agar demo bersih:
 > Ini adalah produk data individu saya untuk **Tugas 2** mata kuliah **Analisis Big Data**:
 > **Dashboard Analitik Isu Nasional Indonesia** — sebuah dashboard interaktif yang
 > menjelajah lebih dari **640 ribu artikel berita** nasional dari **ribuan portal**
-> Indonesia untuk periode **2024 hingga 2026**, yang sudah dideploy live di **HuggingFace Spaces**."
+> Indonesia yang sudah dideploy live di internet via **Streamlit Community Cloud**."
 
 **Gerakan mouse:** Arahkan kursor ke **judul dashboard** di bagian atas halaman.
 Jangan klik apa pun — biarkan halaman statis selama narasi.
@@ -181,6 +180,10 @@ perhitungan ulang (bisa 10–30 detik). Lebih aman: demo tanpa ubah granularitas
 
 ### Segmen 8 — Temuan Utama & Penutup (± 35 detik)
 
+> ⚠️ **PENTING:** Angka di bawah (622 ribu artikel, 4.959 portal, 47%, 56 ribu bencana)
+> adalah hasil eksplorasi lama. **Baca ulang angka langsung dari 4 KPI di atas dashboard**
+> sebelum presentasi, lalu sebutkan angka yang tampil saat itu. Jangan hafalkan angka basi.
+
 **Narasi:**
 > "Ringkasan temuan utama dari dashboard ini, dengan rentang default 2025–2026:
 > terdapat **622 ribu artikel valid**, dari **4.959 portal aktif**, mencakup
@@ -188,7 +191,7 @@ perhitungan ulang (bisa 10–30 detik). Lebih aman: demo tanpa ubah granularitas
 > dan Ekonomi-APBD — namun **Bencana** tetap menjadi isu besar dengan **56 ribu**
 > artikel. Dari sisi portal, dua portal teratas saja menutup **47%** artikel nasional.
 > Kode sumber tersedia di **GitHub [@malthoft](https://github.com/malthoft)**,
-> dashboard berjalan live di **HuggingFace Spaces**. Terima kasih — wassalamualaikum."
+> dashboard berjalan live di **Streamlit Community Cloud**. Terima kasih — wassalamualaikum."
 
 **Gerakan mouse:**
 1. Klik tab pertama kembali, atau kembali ke tampilan KPI atas.
